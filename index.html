@@ -1,1 +1,98 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КИНОМИР — Смотри кино</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:white;font-family:Arial,sans-serif}
+header{background:#151d2e;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:bold;color:#ff405e}
+input{padding:13px;border:0;border-radius:10px;width:220px;max-width:100%}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{padding:40px 25px;border-radius:18px;background:linear-gradient(120deg,#5b2450,#172d57);margin-bottom:30px}
+.hero h1{font-size:38px;margin:0 0 12px}
+button{padding:10px 15px;border:0;border-radius:20px;background:#293750;color:white;cursor:pointer;margin:4px}
+button.active,button:hover{background:#ed3657}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:#172237;border-radius:14px;overflow:hidden}
+.poster{height:180px;display:flex;align-items:end;padding:15px;font-size:23px;font-weight:bold;background:linear-gradient(145deg,var(--a),var(--b))}
+.info{padding:13px}
+.info p{color:#aab5c9;font-size:13px}
+.watch{display:inline-block;background:#ed3657;color:white;text-decoration:none;padding:10px;border-radius:9px;font-size:13px}
+h2{margin-top:30px}
+footer{text-align:center;padding:30px;color:#8e9bb1}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🍿 КИНОМИР</div>
+<input id="search" placeholder="🔎 Найти фильм..." oninput="render()">
+</header>
+<main>
+<section class="hero">
+<h1>Мир кино у тебя дома!</h1>
+<p>Выбирай любимые фильмы и открывай для себя новые истории.</p>
+<button onclick="document.getElementById('catalog').scrollIntoView()">Смотреть каталог ↓</button>
+</section>
+<h2 id="catalog">🎬 Каталог фильмов</h2>
+<div id="filters">
+<button class="active" onclick="filter('Все',this)">Все</button>
+<button onclick="filter('Фантастика',this)">Фантастика</button>
+<button onclick="filter('Комедия',this)">Комедии</button>
+<button onclick="filter('Ужасы',this)">Ужасы</button>
+<button onclick="filter('Приключения',this)">Приключения</button>
+</div>
+<div class="grid" id="movies"></div>
+<h2>❤️ Избранное</h2>
+<div id="favorites" class="grid"></div>
+</main>
+<footer>© 2026 КИНОМИР · Твой мир кино</footer>
+<script>
+const films=[
+["Метрополис","1927","Фантастика","#d58b47","#34243d"],
+["Носферату","1922","Ужасы","#77818c","#20212d"],
+["Малыш","1921","Комедия","#d1a878","#55505a"],
+["Генерал","1926","Приключения","#a8a6a0","#354354"],
+["Путешествие на Луну","1902","Фантастика","#7e9eb6","#493d66"],
+["Шарада","1963","Комедия","#d6a64c","#314b65"],
+["Ночь живых мертвецов","1968","Ужасы","#6a7a65","#17221e"],
+["Шерлок-младший","1924","Комедия","#9b9b9b","#3b4d60"],
+["План 9 из открытого космоса","1957","Фантастика","#697b9b","#25263d"]
+];
+let category="Все";
+let saved=JSON.parse(localStorage.getItem("kinomir")||"[]");
+function card(f){
+let index=films.indexOf(f);
+return `<article class="card">
+<div class="poster" style="--a:${f[3]};--b:${f[4]}">${f[0]}</div>
+<div class="info"><b>${f[0]}</b>
+<p>${f[1]} · ${f[2]}</p>
+<a class="watch" target="_blank" rel="noopener" href="https://archive.org/search?query=${encodeURIComponent(f[0])}">Найти просмотр ↗</a>
+<button onclick="toggle(${index})">${saved.includes(index)?"❤️":"♡"}</button>
+</div></article>`;
+}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=films.filter(f=>(category==="Все"||f[2]===category)&&f[0].toLowerCase().includes(q));
+document.getElementById("movies").innerHTML=list.map(card).join("")||"Ничего не найдено";
+document.getElementById("favorites").innerHTML=saved.map(i=>films[i]).filter(Boolean).map(card).join("")||"Пока пусто";
+}
+function filter(g,b){
+category=g;
+document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+}
+function toggle(i){
+saved=saved.includes(i)?saved.filter(x=>x!==i):[...saved,i];
+localStorage.setItem("kinomir",JSON.stringify(saved));
+render();
+}
+render();
+</script>
+</body>
+</html>
